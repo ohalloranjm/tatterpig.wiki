@@ -1,16 +1,16 @@
 The Tatterpig backend API is JSON-based and hosted at `https://tatterpig.onrender.com/api/`.
 
-**This documentation is incomplete.** It is missing the `/users`, `/sheets`, and `/labels` routes, plus a full explanation of required request headers.
+**This documentation is incomplete.** It is missing the `/sheets` and `/labels` routes, plus a full explanation of required request headers.
 
-# All Routes
+## All Routes
 
 This API is JSON-based. Requests with a body must be in JSON and must have a `Content-Type` header of `application/json`. All response bodies are JSON.
 
 Unless otherwise noted, all fields are required for request bodies.
 
-## Routes Requiring Authentication and/or Authorization
+### Routes Requiring Authentication and/or Authorization
 
-### 401: Aunthentication Required
+#### 401: Aunthentication Required
 
 If a route is marked as **requires authentication,** it will respond with the following error message if no authorization is present.
 
@@ -21,7 +21,7 @@ If a route is marked as **requires authentication,** it will respond with the fo
 }
 ```
 
-### 403: Authorization Required
+#### 403: Authorization Required
 
 A route marked **authorized users only** will respond with the following error if the current user does not meet the authorization requirements.
 
@@ -32,25 +32,24 @@ A route marked **authorized users only** will respond with the following error i
 }
 ```
 
-# Session Routes
+## User Routes
 
-## Log In | `POST /session`
+### Sign Up | `POST /users`
 
 - **Requires authentication?** No
 - **Authorized users only?** No
 
-### Request Body
+#### Request Body
 
 ```json
 {
-  "credential": "example-credential",
+  "email": "example@email.io",
+  "username": "example-username",
   "password": "example-password"
 }
 ```
 
-The `credential` field may either be an email or a username.
-
-### 200: Successs
+#### 200: Success
 
 ```json
 {
@@ -62,7 +61,73 @@ The `credential` field may either be an email or a username.
 }
 ```
 
-### 401: Login Failed
+#### 404: Bad Request
+
+```json
+{
+  "title": "Bad Request",
+  "message": "Bad request.",
+  "errors": {}
+}
+```
+
+The `errors` field can contain any of the following fields:
+
+- `email`: `Please provide a valid email.`
+- `username`: `Please provide a username with at least 4 characters.`
+- `username` : `Validation len on username failed` (username must be 30 or fewer characterss)
+- `username`: `Username cannot be an email.`
+- `password`: `Password must be 6 characters or more.`
+
+### Delete the Current User's Account | `DELETE /users/current`
+
+- **Authenticated users only?** Yes
+- **Authorized users only?** No
+
+#### 200: Success
+
+```json
+{
+  "message": "Successfully deleted account",
+  "user": {
+    "id": 1,
+    "email": "example@email.io",
+    "username": "example-username"
+  }
+}
+```
+
+## Session Routes
+
+### Log In | `POST /session`
+
+- **Requires authentication?** No
+- **Authorized users only?** No
+
+#### Request Body
+
+```json
+{
+  "credential": "example-credential",
+  "password": "example-password"
+}
+```
+
+The `credential` field may either be an email or a username.
+
+#### 200: Successs
+
+```json
+{
+  "user": {
+    "id": 1,
+    "email": "example@email.io",
+    "username": "example-username"
+  }
+}
+```
+
+#### 401: Login Failed
 
 ```json
 {
@@ -76,12 +141,12 @@ The `credential` field may either be an email or a username.
 
 This response is returned if the credential and password do not match any existing user records.
 
-## Log Out | `DELETE /session`
+### Log Out | `DELETE /session`
 
 - **Requires authentication?** No
 - **Authorized users only?** No
 
-### 200: Successs
+#### 200: Successs
 
 ```json
 {
@@ -89,12 +154,12 @@ This response is returned if the credential and password do not match any existi
 }
 ```
 
-## Get the Current User | `GET /session`
+### Get the Current User | `GET /session`
 
 - **Requires authentication?** No
 - **Authorized users only?** No
 
-### 200: Success (If Logged In)
+#### 200: Success (If Logged In)
 
 ```json
 {
@@ -106,7 +171,7 @@ This response is returned if the credential and password do not match any existi
 }
 ```
 
-### 200: Successs (If Logged Out)
+#### 200: Successs (If Logged Out)
 
 ```json
 {
