@@ -1,12 +1,10 @@
-The Tatterpig backend API is JSON-based and hosted at `https://tatterpig.onrender.com/api/`.
-
-**This documentation is incomplete.** It is missing a full explanation of required request headers.
+The Tatterpig backend API is JSON-based and hosted at https://tatterpig.onrender.com/api/.
 
 ## All Routes
 
 This API is JSON-based. Requests with a body must be in JSON and must have a `Content-Type` header of `application/json`. All response bodies are JSON.
 
-Unless otherwise noted, all fields are required for request bodies.
+Unless otherwise noted, all fields listened in request bodies are required and may not be `null`.
 
 ### Routes Requiring Authentication and/or Authorization
 
@@ -23,12 +21,23 @@ If a route is marked as **requires authentication,** it will respond with the fo
 
 #### 403: Authorization Required
 
-A route marked **authorized users only** will respond with the following error if the current user does not meet the authorization requirements.
+A route marked **authorized users only** will respond with the following error if the current user does not meet the authorization requirements—most often, being an owner of the resource in qusetion.
 
 ```json
 {
   "title": "Not Authorized",
   "message": "You do not have permission to access this resource"
+}
+```
+
+#### 403: Invalid CSRF Token
+
+Non-`GET` requests made to this API through means other than the user-facing GUI at https://tatterpig.onrender.com/ will result in a `403: Forbidden` response with the following JSON body:
+
+```json
+{
+  "title": "Server Error",
+  "message": "invalid csrf token"
 }
 ```
 
