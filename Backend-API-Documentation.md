@@ -1,6 +1,6 @@
 The Tatterpig backend API is JSON-based and hosted at `https://tatterpig.onrender.com/api/`.
 
-**This documentation is incomplete.** It is missing the `/sheets` and `/labels` routes, plus a full explanation of required request headers.
+**This documentation is incomplete.** It is missing the `/labels` routes, plus a full explanation of required request headers.
 
 ## All Routes
 
@@ -177,6 +177,261 @@ This response is returned if the credential and password do not match any existi
 ```json
 {
   "user": null
+}
+```
+
+## Sheet Routes
+
+### View All Public Sheets | `GET /sheets`
+
+- **Requires authentication?** No
+- **Authorized users only?** No
+
+#### 200: Success
+
+```json
+{
+  "sheets": [
+    {
+      "id": 1,
+      "ownerId": 1,
+      "name": "Example Sheet Name",
+      "description": "Example sheet description.",
+      "public": true,
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "updatedAt": "1970-01-01T00:00:00.000Z"
+    }
+  ]
+}
+```
+
+### View All Sheets Owned by the Current User | `GET /sheets/current`
+
+- **Requires authentication?** Yes
+- **Authorized users only?** No
+
+#### 200: Sucess
+
+```json
+{
+  "sheets": [
+    {
+      "id": 1,
+      "ownerId": 1,
+      "name": "Example Sheet Name",
+      "description": "Example sheet description.",
+      "public": true,
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "updatedAt": "1970-01-01T00:00:00.000Z",
+      "SheetLabels": [
+        {
+          "labelId": 1,
+          "name": "Example Label Name",
+          "dataType": "string",
+          "labelOwnerId": 1,
+          "index": 0,
+          "value": "example-value",
+          "sheetId": 1,
+          "createdAt": "1970-01-01T00:00:00.000Z",
+          "updatedAt": "1970-01-01T00:00:00.000Z"
+        }
+      ]
+    }
+  ]
+}
+```
+
+The `dataType` field of a `SheetsLabel` object may be one of `number`, `boolean`, or `string`.
+
+### View the Details of a Specific Sheet | `GET /sheets/:sheetId`
+
+- **Requires authentication?** No
+- **Authorized users only?** Yes if the sheet is private, otherwise no
+
+#### 200: Success
+
+```json
+{
+  "sheet": {
+    "id": 1,
+    "ownerId": 1,
+    "name": "Example Sheet Name",
+    "public": true,
+    "description": "Example sheet description.",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "SheetLabels": [
+      {
+        "sheetId": 1,
+        "labelId": 1,
+        "labelOwnerId": 1,
+        "dataType": "string",
+        "value": "example-value",
+        "index": 0,
+        "createdAt": "1970-01-01T00:00:00.000Z",
+        "updatedAt": "1970-01-01T00:00:00.000Z",
+        "name": "Strength"
+      }
+    ]
+  }
+}
+```
+
+### Create a New Sheet | `POST /sheets`
+
+- **Requires authentication?** Yes
+- **Authorized users only?** Yes
+
+#### Request Body
+
+```json
+{
+  "name": "Example Sheet Name",
+  "description": "Example sheet description."
+}
+```
+
+The `description` field may be missing or null.
+
+#### 201: Created
+
+```json
+{
+  "message": "Successfully created sheet",
+  "sheet": {
+    "id": 1,
+    "name": "Example Sheet Name",
+    "description": "Example sheet description.",
+    "public": false,
+    "ownerId": 1,
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "createdAt": "1970-01-01T00:00:00.000Z"
+  }
+}
+```
+
+#### 400: Bad Request
+
+```json
+{
+  "title": "Validation Error",
+  "message": "",
+  "errors": {}
+}
+```
+
+The `errors` object can contain any of the following fields:
+
+- `name`: `Sheet.name cannot be null`
+- `name`: `Name is required`
+- `name`: `Name must be 50 or fewer characters`
+- `description`: `Description must be 2000 or fewer characters`
+
+The `message` field is currently exhibiting unexpected behavior (i.e. duplicating the `errors` object in a less easily parsable format), which should be fixed with the next backend update.
+
+### Update a Sheet | `PUT /sheets/:sheetId`
+
+- **Requires authentication?** Yes
+- **Authorized users only?** Yes
+
+#### Request Body
+
+```json
+{
+  "name": "New Sheet Name",
+  "description": "New sheet description.",
+  "public": true
+}
+```
+
+#### 200: Success
+
+```json
+{
+  "sheet": {
+    "id": 1,
+    "name": "New Sheet Name",
+    "description": "New sheet description.",
+    "public": true,
+    "ownerId": 21,
+    "createdAt": "2024-10-30T22:09:20.212Z",
+    "updatedAt": "2024-10-30T22:19:42.189Z"
+  }
+}
+```
+
+#### 400: Bad Request (missing fields)
+
+```json
+{
+  "title": "Bad Request",
+  "message": "Bad request.",
+  "errors": {}
+}
+```
+
+The `errors` object can contain any of the following fields:
+
+- `name`: `Name is required`
+- `description`: `Description is required`
+- `public`: `Public is required`
+
+#### 400: Bad Request (all other)
+
+```json
+{
+  "title": "Validation Error",
+  "message": "",
+  "errors": {}
+}
+```
+
+The `errors` object can contain any of the following fields:
+
+- `name`: `Name is required`
+- `name`: `Name must be 50 or fewer characters`
+- `name`: `Sheet.name cannot be null`
+- `description`: `Description must be 2000 or fewer characters`
+
+The `message` field for this response is current exhibiting unexpected behavior, which should be fixed with the next backend update.
+
+#### 404: Sheet Not Found
+
+```json
+{
+  "title": "Resource Not Found",
+  "message": "Sheet not found"
+}
+```
+
+### Delete a Sheet | `DELETE /sheets/:sheetId`
+
+- **Requires authentication?** Yes
+- **Authorized users only?** Yes
+
+#### 200: Success
+
+```json
+{
+  "message": "Successfully deleted",
+  "sheet": {
+    "id": 1,
+    "ownerId": 1,
+    "name": "Example Sheet Name",
+    "public": true,
+    "description": "Example sheet description.",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "updatedAt": "1970-01-01T00:00:00.000Z"
+  }
+}
+```
+
+#### 404: Sheet Not Found
+
+```json
+{
+  "title": "Resource Not Found",
+  "message": "Sheet not found"
 }
 ```
 
