@@ -1,6 +1,6 @@
 The Tatterpig backend API is JSON-based and hosted at `https://tatterpig.onrender.com/api/`.
 
-**This documentation is incomplete.** It is missing the `/labels` routes, plus a full explanation of required request headers.
+**This documentation is incomplete.** It is missing a full explanation of required request headers.
 
 ## All Routes
 
@@ -327,7 +327,7 @@ The `errors` object can contain any of the following fields:
 - `name`: `Name must be 50 or fewer characters`
 - `description`: `Description must be 2000 or fewer characters`
 
-The `message` field is currently exhibiting unexpected behavior (i.e. duplicating the `errors` object in a less easily parsable format), which should be fixed with the next backend update.
+The `message` field for this response is current exhibiting unexpected behavior, which should be fixed with the next backend update.
 
 ### Update a Sheet | `PUT /sheets/:sheetId`
 
@@ -354,8 +354,8 @@ The `message` field is currently exhibiting unexpected behavior (i.e. duplicatin
     "description": "New sheet description.",
     "public": true,
     "ownerId": 21,
-    "createdAt": "2024-10-30T22:09:20.212Z",
-    "updatedAt": "2024-10-30T22:19:42.189Z"
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "updatedAt": "1970-01-01T00:00:00.000Z"
   }
 }
 ```
@@ -432,6 +432,252 @@ The `message` field for this response is current exhibiting unexpected behavior,
 {
   "title": "Resource Not Found",
   "message": "Sheet not found"
+}
+```
+
+## Label Routes
+
+### View All Labels Owned by the Current User | `GET /labels/current`
+
+- **Requires authentication?** Yes
+- **Authorized users only?** No
+
+#### 200: Success
+
+```json
+{
+  "labels": [
+    {
+      "id": 1,
+      "ownerId": 1,
+      "name": "Example Label Name",
+      "dataType": "string",
+      "createdAt": "1970-01-01T00:00:00.000Z",
+      "updatedAt": "1970-01-01T00:00:00.000Z",
+      "SheetLabels": [
+        {
+          "sheetId": 1,
+          "name": "Example Sheet Name",
+          "description": "Example sheet description.",
+          "public": true,
+          "sheetOwnerId": 21,
+          "index": 0,
+          "value": "example-value",
+          "labelId": 1,
+          "createdAt": "1970-01-01T00:00:00.000Z",
+          "updatedAt": "1970-01-01T00:00:00.000Z"
+        }
+      ]
+    }
+  ]
+}
+```
+
+### View the Details of a Specific Label | `GET /labels/:labelId`
+
+- **Requires authentication?** Yes
+- **Authorized users only?** Yes
+
+#### 200: Success
+
+```json
+{
+  "label": {
+    "id": 1,
+    "ownerId": 1,
+    "name": "Example Label Name",
+    "dataType": "string",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "SheetLabels": [
+      {
+        "sheetId": 1,
+        "name": "Example Sheet Name",
+        "description": "Example sheet description.",
+        "public": true,
+        "sheetOwnerId": 21,
+        "index": 0,
+        "value": "example-value",
+        "labelId": 1,
+        "createdAt": "1970-01-01T00:00:00.000Z",
+        "updatedAt": "1970-01-01T00:00:00.000Z"
+      }
+    ]
+  }
+}
+```
+
+#### 404: Label Not Found
+
+```json
+{
+  "title": "Resource Not Found",
+  "message": "Label not found"
+}
+```
+
+### Create a New Label | `POST /labels`
+
+- **Requires authentication?** Yes
+- **Authorized users only?** No
+
+#### Request Body
+
+```json
+{}
+```
+
+#### 201: Created
+
+```json
+{
+  "message": "Successfully created label",
+  "label": {
+    "id": 1,
+    "name": "Example Label Name",
+    "dataType": "string",
+    "ownerId": 1,
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "createdAt": "1970-01-01T00:00:00.000Z"
+  }
+}
+```
+
+#### 400: Bad Request
+
+```json
+{
+  "title": "Validation Error",
+  "message": "",
+  "errors": {}
+}
+```
+
+The `errors` object can contain any of the following fields:
+
+- `name`: `Label.name cannot be null`
+- `name`: `Label name is required`
+- `name`: `Name must be 50 or fewer characters`
+- `dataType`: `Label.dataType cannot be null`
+- `dataType`: `Validation isIn on dataType failed` (if `dataType` is not one of `number`, `string`, or `boolean`)
+
+The `message` field for this response is current exhibiting unexpected behavior, which should be fixed with the next backend update.
+
+### Update a Label | `PUT /labels/:labelId`
+
+- **Requires authentication?** Yes
+- **Authorized users only?** Yes
+
+#### Request Body
+
+```json
+{
+  "name": "New Label Name",
+  "dataType": "number"
+}
+```
+
+#### 200: Success
+
+```json
+{
+  "message": "Success",
+  "label": {
+    "id": 1,
+    "ownerId": 1,
+    "name": "New Label Name",
+    "dataType": "number",
+    "createdAt": "1970-01-01T00:00:00.000Z",
+    "updatedAt": "1970-01-01T00:00:00.000Z",
+    "SheetLabels": [
+      {
+        "sheetId": 1,
+        "name": "Example Sheet Name",
+        "description": "Example sheet description.",
+        "public": true,
+        "sheetOwnerId": 21,
+        "index": 0,
+        "value": "example-value",
+        "labelId": 1,
+        "createdAt": "1970-01-01T00:00:00.000Z",
+        "updatedAt": "1970-01-01T00:00:00.000Z"
+      }
+    ]
+  }
+}
+```
+
+#### 400: Bad Request (missing, null, or empty fields)
+
+```json
+{
+  "title": "Bad Request",
+  "message": "Bad request.",
+  "errors": {
+    "name": "Name is required",
+    "dataType": "Data type is required"
+  }
+}
+```
+
+The `errors` object can contain either of the following fields:
+
+- `name`: `Name is required`
+- `dataType`: `Data type is required`
+
+#### 400: Bad Request (all other)
+
+```json
+{
+  "title": "Validation Error",
+  "message": "",
+  "errors": {}
+}
+```
+
+The `errors` object can contain either of the following fields:
+
+- `name`: `Name must be 50 or fewer characters`
+- `dataType`: `Validation isIn on dataType failed` (if `dataType` is not one of `number`, `string`, or `boolean`)
+
+The `message` field for this response is current exhibiting unexpected behavior, which should be fixed with the next backend update.
+
+#### 404: Label Not Found
+
+```json
+{
+  "title": "Resource Not Found",
+  "message": "Label not found"
+}
+```
+
+### Delete a Label | `DELETE /labels/:labelId`
+
+- **Requires authentication?** Yes
+- **Authorized users only?** Yes
+
+#### 200: Success
+
+```json
+{
+  "message": "Successfully deleted",
+  "label": {
+    "id": 1,
+    "ownerId": 1,
+    "name": "Example Label Name",
+    "dataType": "string",
+    "createdAt": "2024-10-23T17:48:14.697Z",
+    "updatedAt": "2024-10-23T17:48:14.697Z"
+  }
+}
+```
+
+#### 404: Label Not Found
+
+```json
+{
+  "title": "Resource Not Found",
+  "message": "Label not found"
 }
 ```
 
