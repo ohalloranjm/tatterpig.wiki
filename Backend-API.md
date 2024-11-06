@@ -1,4 +1,4 @@
-The Tatterpig backend API is JSON-based and hosted at https://tatterpig.onrender.com/api/.
+The Tatterpig backend API is hosted at https://tatterpig.onrender.com/api/.
 
 ## All Routes
 
@@ -70,7 +70,7 @@ Non-`GET` requests made to this API through means other than the user-facing GUI
 }
 ```
 
-#### 404: Bad Request
+#### 400: Bad Request
 
 ```json
 {
