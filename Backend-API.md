@@ -92,7 +92,6 @@ The `errors` object can contain any of the following fields:
 
 - **Authenticated users only?** Yes
 - **Authorized users only?** No
-  can
 
 #### 200: Success
 
@@ -289,7 +288,7 @@ The `dataType` field of a `SheetsLabel` object may be one of `number`, `boolean`
 ### Create a New Sheet | `POST /sheets`
 
 - **Requires authentication?** Yes
-- **Authorized users only?** Yes
+- **Authorized users only?** No
 
 #### Request Body
 
